@@ -1,3 +1,4 @@
+
 function resolveCollision(v1, v2, m1, m2, e = 1) {
   const immovable1 = m1 < 0;
   const immovable2 = m2 < 0;
@@ -151,8 +152,8 @@ function reset() {
 }
 
 function setFont(context = ctx) {
-  context.font = fontSize + "px 'Courier New'";
-  //context.font = fontSize + "px monospace";
+  //context.font = fontSize + "px 'Courier New'";
+  context.font = fontSize + "px monospace";
   //context.font = fontSize + "px arial";
 }
 

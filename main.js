@@ -3,7 +3,7 @@ let ctx = canvas.getContext("2d");
 let buffer = document.createElement("canvas");
 let bCtx = buffer.getContext("2d");
 
-let fontSize = 28//24;
+let fontSize = 28;//24;
 
 let charW = 0;
 let charH = 0;
@@ -109,32 +109,20 @@ function startingParagraph(text) {
 }
 
 function getRandomMessage() {
-  let messages = [
-    "I hope the AI craze crashes\nharder than the great depression.",
-    "Stream Inabakumori.",
-    "It's Morbin time.",
-    "Road work ahead?\nSure hope it does!",
-    "Double tap to reset.",
-    "The more you care, the more you get hurt.",
-    "My head hurts.",
-    "Hello everybody, my name is welcome.",
-    "What's the deal with airline food?",
-    "Sebastian Lague and Acerola are great.",
-    "I love Javascript.",
-    "Triple tap to enable debug.",
-    "Watch Sleep Deprived\nand Chuckle Sandwich.",
-    "Crazy? I was crazy once,\nthey locked me in a room, a rubber room,\na rubber room with rats,\nand rats make me crazy. Crazy?\nI was crazy once, they locked me in a\nroom, a rubber room, a rubber room with\nrats, and rats make me crazy.\nCrazy?",
-    "It's bullshit all the way down.",
-    "Got 47/50, it ain't perfect,\nbut it's honest work.",
-    "Two Cadburys, and a Pepero.\nDo I have enough to\npay for your food too?"
-  ];
-  
-  return messages[Math.floor(Math.random() * messages.length)];
-  //return messages[13];
+  return messages[Math.floor(messages.length * Math.random())];
+  //return messages[messages.length - 1];
 }
 
-setup();
-loop();
+let messages;
+
+fetch("messages.txt")
+  .then(response => response.text())
+  .then((data) => {
+    messages = data.split("\n<split>\n");
+    //document.write(data);
+    setup();
+    loop();
+  });
 
 function setup() {
   /*canvas.width = 600;
@@ -164,6 +152,9 @@ function setup() {
   text += getRandomMessage();
   
   startingParagraph(text);
+  
+  partitionManager.CELL_SIZE = Math.max(charW, charH);
+  partitionManager.setup(canvas.width, canvas.height);
 }
 
 async function loop() {
@@ -188,25 +179,33 @@ async function loop() {
   
   stepManager.update();
   for(let u = 0; u < stepManager.steps; u++){
-    let subStep = 1 / stepManager.steps// * deltaTime;
+    //ctx.clearRect(0, 0, canvas.width, canvas.height);
     
-    for(let i = 0; i < elements.length; i++)
-      for(let j = i + 1; j < elements.length; j++)
-        elements[i].collide(elements[j], subStep);
+    partitionManager.update();
+    let subStep = 1 / stepManager.steps * deltaTime;
+    
+    for(let i = 0; i < elements.length; i++){
+      let elem = elements[i];
+      
+      let elemIndices = partitionManager.getNearCells(elem);
+      
+      for(let index of elemIndices)
+        elem.collide(elements[index], subStep);
+    }
       
     for(let elem of elements)
       elem.update(subStep, stepManager.steps);
       
     /*for(let elem of elements)
-      elem.draw();*/
+      elem.draw();
     
     //if(u % 2 == 0) await frameDelay();
-    //for(let k = 0; k < 1; k++) await frameDelay();
+    for(let k = 0; k < 1; k++) await frameDelay();*/
   }
   
   for(let elem of elements)
     elem.draw();
-    
+  
   mouse.draw();
   
   drawWater();
@@ -226,6 +225,8 @@ async function loop() {
       "\nTouch Times: " + mouse.lastTouches.join(", ") + 
       "\nTime Speed: " + timeManager.timeSpeed;
     ctx.fillText(Math.floor(60 / timeManager.aveDT), 0, canvas.height);
+    
+    partitionManager.debugDraw();
   }else{
     document.getElementById("debugContainer").style.display = "none";
   }
@@ -273,3 +274,4 @@ function drawWater() {
   ctx.globalAlpha = 1;
 }
 
+//window.on("error", (mes) => alert(mes))

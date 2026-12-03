@@ -188,8 +188,8 @@ class letter {
     let diffY = Math.min(this.y + this.height, other.y + other.height)
           - Math.max(this.y, other.y);
     
-    let dirX = Math.sign(this.x - other.x);
-    let dirY = Math.sign(this.y - other.y);
+    let dirX = Math.sign((this.x + this.width / 2) - (other.x + other.width / 2));
+    let dirY = Math.sign((this.y + this.height / 2) - (other.y + other.height / 2));
     
     let a = other.mass / this.mass;
     let b = this.mass / other.mass;
@@ -258,11 +258,13 @@ class letter {
     
     /*if(Math.hypot(this.sx, this.sy) > stepManager.fastestSpeed - 1){
       ctx.fillStyle = "red";
-      ctx.globalAlpha = 0.3;
-      ctx.fillRect(this.x, this.y, this.width, this.height);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "black";      
-    }*/
+    }else{
+      ctx.fillStyle = "black";
+    }
+    
+    ctx.globalAlpha = 0.3;
+    ctx.fillRect(this.x, this.y, this.width, this.height);
+    ctx.globalAlpha = 1;*/
     
     this.lastX = this.x;
     this.lastY = this.y;
