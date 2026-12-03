@@ -152,8 +152,8 @@ function reset() {
 }
 
 function setFont(context = ctx) {
-  //context.font = fontSize + "px 'Courier New'";
-  context.font = fontSize + "px monospace";
+  context.font = fontSize + "px 'Courier New'";
+  //context.font = fontSize + "px monospace";
   //context.font = fontSize + "px arial";
 }
 
